@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tienda Virtual | Taller & Repuestos</title>
+  <style>
+    :root {
+      --bg: #0d0718;
+      --bg-card: rgba(26, 15, 46, 0.88);
+      --bg-card-solid: #1a0f2e;
+      --border: rgba(168, 85, 247, 0.28);
+      --text: #f8fafc;
+      --muted: #c4b5fd;
+      --primary: #8b5cf6;
+      --primary-dark: #6d28d9;
+      --accent: #c084fc;
+      --success: #10b981;
+      --danger: #ef4444;
+      --whatsapp: #25d366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fondo translúcido de moto real con velo morado */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      /* Reemplaza URL_FOTO_MOTO_REAL por la ruta (ej. "moto-fondo.jpg") o URL de tu foto de moto real */
+      background-image:
+        linear-gradient(135deg, rgba(13, 7, 24, 0.78), rgba(46, 16, 101, 0.72)),
+        url("fondo.jpeg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: saturate(1.15) contrast(1.05);
+      pointer-events: none;
+    }
+
+    header {
+      background: rgba(19, 10, 36, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f8fafc, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand span {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .cart-trigger {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+    }
+
+    .cart-count {
+      background: #f8fafc;
+      color: var(--primary-dark);
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .store-banner {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .store-info h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .store-info p {
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .store-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.95rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cat-pill {
+      background: var(--bg-card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .product-img-wrap {
+      height: 150px;
+      background: rgba(13, 7, 24, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-placeholder {
+      font-size: 2.6rem;
+      opacity: 0.85;
+    }
+
+    .cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(13, 7, 24, 0.82);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .stock-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .in-stock {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .out-stock {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .product-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .product-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-add:disabled {
+      background: #33294a;
+      color: #7c6f99;
+      cursor: not-allowed;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 3, 15, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 250;
+      justify-content: flex-end;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .cart-drawer {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card-solid);
+      border-left: 1px solid var(--border);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cart-row {
+      background: rgba(13, 7, 24, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-solid);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkout-form {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkout-form input, .checkout-form select, .checkout-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(13, 7, 24, 0.85);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #052e16;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: white;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      z-index: 400;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 28px auto 0;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>⚡ MotoVolt & Electrónica</h1>
+        <span>Repuestos • Baterías • Audio • Taller</span>
+      </div>
+      <button type="button" class="cart-trigger" id="btn-open-cart">
+        <span>🛒 Carrito</span>
+        <span class="cart-count" id="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="store-banner">
+      <div class="store-info">
+        <h2>📍 Tienda Física & Entregas</h2>
+        <p><strong>Dirección:</strong> Calle Libertad #245 e/ Maceo y Martí, Holguín (Taller MotoVolt)</p>
+        <p><strong>Horario:</strong> Lunes a Sábado • 9:00 AM – 6:00 PM | <strong>Tel/WhatsApp:</strong> +53 58589249</p>
+      </div>
+      <div class="store-actions">
+        <a class="btn-outline" href="https://wa.me/5358589249" target="_blank" rel="noopener">💬 Consultar por WhatsApp</a>
+        <label class="btn-outline" style="cursor:pointer;">
+          📂 Cargar Catálogo (.json)
+          <input type="file" id="import-catalog" accept=".json,application/json" style="display:none;">
+        </label>
+      </div>
+    </section>
+
+    <section class="filters">
+      <input type="text" id="search-box" class="search-input" placeholder="🔍 Buscar controladores, BMS, celdas 18650, amplificadores...">
+      <div class="cat-pills" id="category-pills">
+        <button type="button" class="cat-pill active" data-cat="Todas">Todas</button>
+        <button type="button" class="cat-pill" data-cat="Motos">🏍️ Motos</button>
+        <button type="button" class="cat-pill" data-cat="Baterías">🔋 Baterías / BMS</button>
+        <button type="button" class="cat-pill" data-cat="Electrónica">🔌 Electrónica</button>
+        <button type="button" class="cat-pill" data-cat="Audio">🔊 Audio</button>
+        <button type="button" class="cat-pill" data-cat="Varios">🛠️ Varios</button>
+      </div>
+    </section>
+
+    <section class="products-grid" id="catalog-grid"></section>
+
+    <footer>
+      <p><strong>MotoVolt & Electrónica</strong> • Calle Libertad #245, Holguín • Tel: +53 58589249</p>
+      <p style="margin-top:4px; opacity:0.8;">Haz tu pedido en línea y recíbelo a domicilio o recógelo en el taller.</p>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="cart-modal">
+    <div class="cart-drawer">
+      <div class="drawer-header">
+        <h3>🛒 Tu Pedido</h3>
+        <button type="button" class="close-btn" id="btn-close-cart">✕</button>
+      </div>
+
+      <div class="cart-items" id="cart-items-list"></div>
+
+      <div class="checkout-form">
+        <div class="total-box">
+          <span>Total a pagar:</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+
+        <input type="text" id="cust-name" placeholder="Tu nombre completo *">
+        <select id="delivery-mode">
+          <option value="Recoger en tienda física (Calle Libertad #245)">🏪 Pasar por la tienda física</option>
+          <option value="Entrega a domicilio">🛵 Entrega a domicilio</option>
+        </select>
+        <input type="text" id="cust-address" placeholder="Dirección (si pides domicilio) o referencia">
+        <textarea id="cust-note" rows="2" placeholder="Nota adicional (ej. voltaje, modelo de moto...)"></textarea>
+
+        <button type="button" class="btn-whatsapp" id="btn-send-wa">
+          📲 Enviar Pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const TIENDA_WHATSAPP = "5358589249";
+
+    const PRODUCTOS_DEMO = [
+      { id: "1", nombre: "Controlador Brushless 72V 35A", cat: "Motos", stock: 4, precio: 85.00, foto: "" },
+      { id: "2", nombre: "BMS Inteligente 60V / 72V 40A", cat: "Baterías", stock: 6, precio: 38.00, foto: "" },
+      { id: "3", nombre: "Celda Litio 18650 2500mAh Alto Drenaje", cat: "Baterías", stock: 40, precio: 3.50, foto: "" },
+      { id: "4", nombre: "Pantalla LCD Digital Universal Moto", cat: "Motos", stock: 3, precio: 32.00, foto: "" },
+      { id: "5", nombre: "Placa Amplificadora TPA3116D2 2x50W", cat: "Audio", stock: 5, precio: 14.50, foto: "" },
+      { id: "6", nombre: "Cargador Litio 72V (84V) 5A Ventilado", cat: "Motos", stock: 2, precio: 45.00, foto: "" },
+      { id: "7", nombre: "Regulador de Voltaje 7805 + Disipador", cat: "Electrónica", stock: 15, precio: 2.00, foto: "" },
+      { id: "8", nombre: "Inversor Onda Pura 12V a 110V 1500W", cat: "Electrónica", stock: 0, precio: 115.00, foto: "" }
+    ];
+
+    const ICONOS_CAT = {
+      "Motos": "🏍️",
+      "Baterías": "🔋",
+      "Electrónica": "🔌",
+      "Audio": "🔊",
+      "Varios": "🛠️"
+    };
+
+    let catalogo = [...PRODUCTOS_DEMO];
+    let carrito = [];
+    let categoriaActiva = "Todas";
+
+    // Si existe un archivo productos.json en la misma carpeta del sitio publicado, lo carga automáticamente
+    fetch("./productos.json")
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        const lista = Array.isArray(data) ? data : (data && Array.isArray(data.productos) ? data.productos : null);
+        if (lista && lista.length > 0) {
+          catalogo = lista;
+          renderCatalogo();
+        }
+      })
+      .catch(() => {});
+
+    function mostrarToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCatalogo() {
+      const q = document.getElementById("search-box").value.toLowerCase().trim();
+      const grid = document.getElementById("catalog-grid");
+
+      const filtrados = catalogo.filter(p => {
+        const coincideTexto = (p.nombre || "").toLowerCase().includes(q) || (p.cat || "").toLowerCase().includes(q);
+        const coincideCat = categoriaActiva === "Todas" || p.cat === categoriaActiva;
+        return coincideTexto && coincideCat;
+      });
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:32px;">No se encontraron productos con ese filtro.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtrados.map(p => {
+        const disponible = Number(p.stock || 0) > 0;
+        const icono = ICONOS_CAT[p.cat] || "📦";
+        const mediaHtml = p.foto
+          ? `<img src="${p.foto}" alt="${escapeHTML(p.nombre)}">`
+          : `<div class="product-placeholder">${icono}</div>`;
+
+        return `
+          <article class="product-card">
+            <div class="product-img-wrap">
+              ${mediaHtml}
+              <span class="cat-badge">${escapeHTML(p.cat || "General")}</span>
+              <span class="stock-pill ${disponible ? "in-stock" : "out-stock"}">
+                ${disponible ? `Disp: ${Number(p.stock)}` : "Agotado"}
+              </span>
+            </div>
+            <div class="product-body">
+              <div>
+                <h3 class="product-title">${escapeHTML(p.nombre)}</h3>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="product-price">$${Number(p.precio || 0).toFixed(2)}</div>
+                <button type="button" class="btn-add" data-add-id="${escapeHTML(p.id)}" ${!disponible ? "disabled" : ""}>
+                  ${disponible ? "+ Agregar al carrito" : "Sin stock"}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("catalog-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-add-id]");
+      if (!btn || btn.disabled) return;
+      const id = btn.getAttribute("data-add-id");
+      const prod = catalogo.find(x => String(x.id) === String(id));
+      if (!prod || Number(prod.stock || 0) <= 0) return;
+
+      const enCarrito = carrito.find(item => String(item.id) === String(id));
+      if (enCarrito) {
+        if (enCarrito.cant >= Number(prod.stock)) {
+          mostrarToast(`Máximo disponible: ${prod.stock} uds`);
+          return;
+        }
+        enCarrito.cant++;
+      } else {
+        carrito.push({
+          id: prod.id,
+          nombre: prod.nombre,
+          precio: Number(prod.precio || 0),
+          cant: 1,
+          max: Number(prod.stock)
+        });
+      }
+
+      actualizarCarritoUI();
+      mostrarToast(`Agregado: ${prod.nombre}`);
+    });
+
+    document.getElementById("cart-items-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qty-id]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-qty-id");
+      const delta = Number(btn.getAttribute("data-delta"));
+      const idx = carrito.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+
+      const item = carrito[idx];
+      const nueva = item.cant + delta;
+
+      if (nueva <= 0) {
+        carrito.splice(idx, 1);
+      } else if (nueva > item.max) {
+        mostrarToast(`Solo hay ${item.max} en stock`);
+        return;
+      } else {
+        item.cant = nueva;
+      }
+      actualizarCarritoUI();
+    });
+
+    function actualizarCarritoUI() {
+      const totalItems = carrito.reduce((acc, i) => acc + i.cant, 0);
+      const totalMonto = carrito.reduce((acc, i) => acc + (i.precio * i.cant), 0);
+
+      document.getElementById("cart-badge").innerText = totalItems;
+      document.getElementById("cart-total").innerText = `$${totalMonto.toFixed(2)}`;
+
+      const list = document.getElementById("cart-items-list");
+      if (carrito.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:30px;">Tu carrito está vacío. Agrega productos del catálogo.</p>`;
+        return;
+      }
+
+      list.innerHTML = carrito.map(item => `
+        <div class="cart-row">
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:0.9rem;">${escapeHTML(item.nombre)}</div>
+            <div style="font-size:0.8rem; color:var(--accent);">$${item.precio.toFixed(2)} c/u • Subtotal: $${(item.precio * item.cant).toFixed(2)}</div>
+          </div>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn" data-qty-id="${escapeHTML(item.id)}" data-delta="-1">-</button>
+            <span style="font-weight:700; min-width:18px; text-align:center;">${item.cant}</span>
+            <button type="button" class="qty-btn" data-qty-id="${escapeHTML(item.id)}" data-delta="1">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btn-send-wa").addEventListener("click", () => {
+      if (carrito.length === 0) {
+        mostrarToast("Agrega al menos un producto al carrito");
+        return;
+      }
+
+      const nombre = document.getElementById("cust-name").value.trim();
+      if (!nombre) {
+        mostrarToast("Por favor escribe tu nombre");
+        document.getElementById("cust-name").focus();
+        return;
+      }
+
+      const modalidad = document.getElementById("delivery-mode").value;
+      const direccion = document.getElementById("cust-address").value.trim();
+      const nota = document.getElementById("cust-note").value.trim();
+      const total = carrito.reduce((acc, i) => acc + (i.precio * i.cant), 0);
+
+      const lineasProductos = carrito
+        .map(i => `• ${i.cant}x ${i.nombre} ($${(i.precio * i.cant).toFixed(2)})`)
+        .join("\n");
+
+      let mensaje = `Hola *MotoVolt & Electrónica* 👋, quiero hacer el siguiente pedido:\n\n`;
+      mensaje += `*Cliente:* ${nombre}\n`;
+      mensaje += `*Modalidad:* ${modalidad}\n`;
+      if (direccion) mensaje += `*Dirección/Ref:* ${direccion}\n`;
+      mensaje += `\n*Productos:*\n${lineasProductos}\n\n`;
+      mensaje += `*Total Estimado:* $${total.toFixed(2)}\n`;
+      if (nota) mensaje += `*Nota:* ${nota}\n`;
+
+      const url = `https://wa.me/${TIENDA_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, "_blank");
+    });
+
+    document.getElementById("import-catalog").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const lista = Array.isArray(data) ? data : (data && Array.isArray(data.productos) ? data.productos : null);
+          if (lista && lista.length > 0) {
+            catalogo = lista;
+            carrito = [];
+            renderCatalogo();
+            actualizarCarritoUI();
+            mostrarToast(`Catálogo actualizado (${catalogo.length} productos)`);
+          } else {
+            mostrarToast("El archivo no contiene productos válidos");
+          }
+        } catch (err) {
+          mostrarToast("Error al leer el archivo JSON");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("search-box").addEventListener("input", renderCatalogo);
+
+    document.querySelectorAll(".cat-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        categoriaActiva = btn.dataset.cat;
+        renderCatalogo();
+      });
+    });
+
+    document.getElementById("btn-open-cart").addEventListener("click", () => {
+      document.getElementById("cart-modal").classList.add("open");
+    });
+
+    document.getElementById("btn-close-cart").addEventListener("click", () => {
+      document.getElementById("cart-modal").classList.remove("open");
+    });
+
+    document.getElementById("cart-modal").addEventListener("click", (e) => {
+      if (e.target.id === "cart-modal") {
+        document.getElementById("cart-modal").classList.remove("open");
+      }
+    });
+
+    renderCatalogo();
+    actualizarCarritoUI();
+  </script>
+</body>
+</html>
